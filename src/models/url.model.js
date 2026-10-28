@@ -1,5 +1,5 @@
 import { pgTable, uuid, text, timestamp, varchar } from "drizzle-orm/pg-core";
-import { usersTable } from "../models/user.model";
+import { usersTable } from "../models/user.model.js";
 
 export const urlsTable = pgTable("urls", {
   id: uuid().primaryKey().defaultRandom(),
