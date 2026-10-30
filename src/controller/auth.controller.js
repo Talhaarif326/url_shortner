@@ -10,30 +10,34 @@ export const signup = async function (req, res) {
   const validationResult = await signupPostRequestBodySchema.safeParseAsync(
     req.body,
   );
+  try {
+    if (validationResult.error) {
+      return res.status(400).json({ errors: validationResult.error.issues });
+    }
 
-  if (validationResult.error) {
-    return res.status(400).json({ errors: validationResult.error.issues });
+    const { firstName, lastName, email, password } = validationResult.data;
+
+    const existingUser = await getUserByEmail(email);
+
+    if (existingUser || existingUser === null) {
+      return res.status(400).json({ message: "User already exists" });
+    }
+
+    const { salt, password: hashedPassword } = hashPassword(password);
+
+    const user = await insertUserInDb(
+      firstName,
+      lastName,
+      email,
+      hashedPassword,
+      salt,
+    );
+
+    return res.status(201).json({ message: "User created successfully", user });
+  } catch (error) {
+    console.error(error);
+    return null;
   }
-
-  const { firstName, lastName, email, password } = validationResult.data;
-
-  const existingUser = await getUserByEmail(email);
-
-  if (existingUser) {
-    return res.status(400).json({ message: "User already exists" });
-  }
-
-  const { salt, password: hashedPassword } = hashPassword(password);
-
-  const user = await insertUserInDb(
-    firstName,
-    lastName,
-    email,
-    hashedPassword,
-    salt,
-  );
-
-  return res.status(201).json({ message: "User created successfully", user });
 };
 
 export const login = async function (req, res) {

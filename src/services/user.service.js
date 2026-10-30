@@ -3,18 +3,22 @@ import { usersTable } from "../models/index.js";
 import { eq } from "drizzle-orm";
 
 export const getUserByEmail = async (email) => {
-  const [user] = await db
-    .select({
-      id: usersTable.id,
-      firstName: usersTable.firstName,
-      lastName: usersTable.lastName,
-      email: usersTable.email,
-      password: usersTable.password,
-      salt: usersTable.salt,
-    })
-    .from(usersTable)
-    .where(eq(usersTable.email, email));
-  return user;
+  try {
+    const [user] = await db
+      .select({
+        id: usersTable.id,
+        firstName: usersTable.firstName,
+        lastName: usersTable.lastName,
+        email: usersTable.email,
+        password: usersTable.password,
+        salt: usersTable.salt,
+      })
+      .from(usersTable)
+      .where(eq(usersTable.email, email));
+    return user;
+  } catch (error) {
+    return null;
+  }
 };
 
 export const insertUserInDb = async (

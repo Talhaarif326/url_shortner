@@ -12,3 +12,6 @@ COPY ./src ./src
 COPY index.js ./
 COPY drizzle.config.js ./
 
+EXPOSE 8000
+
+CMD [ "pnpm" , "dev" ]
