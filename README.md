@@ -1,141 +1,81 @@
-<div align="center">
+# URL Shortener
 
-# 🔗 URL Shortener API
+A small Express API that lets authenticated users create short links, view their links, and redirect short codes to their original URLs. PostgreSQL stores users and links through Drizzle ORM.
 
-A REST API that turns long URLs into short, shareable links, with user authentication and a PostgreSQL database.
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-C5F74F?style=flat-square)](https://orm.drizzle.team/)
 
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Drizzle ORM](https://img.shields.io/badge/Drizzle%20ORM-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+## Features
 
-</div>
+- Signup and login with password hashing and JWT authentication.
+- Create a short URL, optionally providing a short code.
+- List the authenticated user's URLs and redirect short codes.
+- PostgreSQL schema and queries managed with Drizzle ORM.
 
----
+## Requirements
 
-## 📖 Overview
+- Node.js 22 or later and pnpm.
+- Docker, for the PostgreSQL service defined in `docker-compose.yml`.
 
-This is a backend project I built to learn Node.js backend development properly: layered architecture, relational databases, authentication, and request validation. Users register, log in, and create short links for long URLs. Each short code is stored in PostgreSQL and tied to the user who created it.
+## Run locally
 
-I'm a Flutter developer first, so this API is also the foundation for the backend my mobile apps can talk to.
-
----
-
-## ✨ Features
-
-- 🔐 **JWT authentication** with middleware-protected routes
-- ✂️ **Short code generation** using `nanoid`
-- ✅ **Request validation** with Zod
-- 🗄️ **PostgreSQL** with type-safe queries through **Drizzle ORM**
-- 🧱 **Layered structure**: routes → controllers → services → database
-- 🐳 **Docker Compose** setup for a local PostgreSQL instance
-
----
-
-## 🛠️ Tech Stack
-
-| Technology                | Purpose                         |
-| ------------------------- | ------------------------------- |
-| Node.js (ES modules)      | Runtime                         |
-| Express 5                 | HTTP server and routing         |
-| PostgreSQL                | Relational database             |
-| Drizzle ORM + drizzle-kit | Queries, schema, and migrations |
-| jsonwebtoken              | JWT authentication              |
-| Zod                       | Request validation              |
-| nanoid                    | Short code generation           |
-| dotenv                    | Environment configuration       |
-| Docker Compose            | Local database                  |
-| pnpm                      | Package manager                 |
-
----
-
-## 📁 Project Structure
-
-```
-url_shortner/
-├── src/
-│   ├── config/        # DB connection and app config
-│   ├── controller/    # Handle requests and responses
-│   ├── middleware/    # Authentication middleware
-│   ├── models/        # Drizzle table schemas
-│   ├── router/        # Route definitions
-│   ├── services/      # Business logic and database queries
-│   ├── utils/         # Helpers
-│   └── validations/   # Zod schemas
-├── docker-compose.yml
-├── drizzle.config.js
-├── index.js           # App entry point
-└── package.json
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 20+
-- [pnpm](https://pnpm.io/)
-- [Docker](https://www.docker.com/) (for the local PostgreSQL database)
-
-### 1. Clone and install
+Install dependencies and start PostgreSQL:
 
 ```bash
 git clone https://github.com/Talhaarif326/url_shortner.git
 cd url_shortner
 pnpm install
+docker compose up -d db
 ```
 
-### 2. Start PostgreSQL
+Create a `.env` file in the repository root:
 
-```bash
-docker compose up -d
-```
-
-### 3. Configure environment variables
-
-Create a `.env` file in the project root:
-
-```env
+```dotenv
 DATABASE_URL=postgresql://<user>:<password>@localhost:5432/postgres
-JWT_SECRET=your_long_random_secret
+JWT_SECRET=replace-with-a-long-random-secret
 PORT=8000
 ```
 
-Use the same user and password you set in `docker-compose.yml`. Adjust the variable names if your `src/config` uses different ones.
+Set `DATABASE_URL` to match the PostgreSQL credentials configured for the local Compose service. Use a private, randomly generated `JWT_SECRET`.
 
-### 4. Create the database tables
+Apply the schema and start the API:
 
 ```bash
 pnpm db:push
-```
-
-### 5. Run the server
-
-```bash
 pnpm dev
 ```
 
----
+The server runs on port `8000` by default.
 
-## 📜 Scripts
+## API
 
-| Command          | What it does                              |
-| ---------------- | ----------------------------------------- |
-| `pnpm dev`       | Starts the server with `node --watch`     |
-| `pnpm db:push`   | Pushes the Drizzle schema to the database |
-| `pnpm db:studio` | Opens Drizzle Studio to browse your data  |
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | Server status |
+| `POST` | `/users/signup` | Register an account |
+| `POST` | `/users/login` | Log in and receive a JWT |
+| `POST` | `/shorten` | Create a short URL (Bearer token required) |
+| `GET` | `/user/urls` | List the signed-in user's URLs (Bearer token required) |
+| `GET` | `/:shortCode` | Redirect to the original URL |
 
-## 📄 License
+The shorten request accepts a `url` and may include a `shortCode`:
 
-ISC
+```json
+{
+  "url": "https://example.com/a/long/path",
+  "shortCode": "my-link"
+}
+```
 
----
+Omit `shortCode` to have one generated. Send the login token as `Authorization: Bearer <token>` to the protected routes.
 
-<div align="center">
+## Database tools
 
-Built by [Talha Arif](https://github.com/Talhaarif326) · [@TalhaArif794](https://x.com/TalhaArif794)
+| Command | Description |
+|---|---|
+| `pnpm db:push` | Apply the Drizzle schema to PostgreSQL |
+| `pnpm db:studio` | Open Drizzle Studio |
 
-</div>
+The project uses `src/controller/`, `src/middleware/`, `src/models/`, `src/router/`, `src/services/`, and `src/validations/` to separate request handling and persistence concerns.
